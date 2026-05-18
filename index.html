@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrintFlow — Office Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1a1917;
+  --ink2: #4a4845;
+  --ink3: #8a8780;
+  --paper: #f7f5f0;
+  --paper2: #edeae3;
+  --paper3: #e2dfd7;
+  --white: #ffffff;
+  --accent: #d4500a;
+  --accent2: #f0854a;
+  --blue: #1a5fa8;
+  --blue-light: #ddeaf8;
+  --green: #1a7a45;
+  --green-light: #d8f0e4;
+  --amber: #b06010;
+  --amber-light: #faecd4;
+  --red: #c02020;
+  --red-light: #fde8e8;
+  --purple: #5a3a9a;
+  --purple-light: #ede8f8;
+  --radius: 8px;
+  --radius-lg: 14px;
+  --shadow: 0 1px 4px rgba(26,25,23,.08), 0 4px 16px rgba(26,25,23,.06);
+  --font: 'DM Sans', sans-serif;
+  --mono: 'DM Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ── LOGIN ── */
+#loginScreen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink);
+  position: relative;
+  overflow: hidden;
+}
+#loginScreen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 40px,
+    rgba(255,255,255,.015) 40px,
+    rgba(255,255,255,.015) 41px
+  );
+}
+.login-card {
+  background: var(--paper);
+  border-radius: 20px;
+  padding: 2.5rem 2rem;
+  width: 360px;
+  max-width: 95vw;
+  position: relative;
+  box-shadow: 0 24px 80px rgba(0,0,0,.4);
+}
+.login-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 2rem;
+}
+.login-logo-icon {
+  width: 40px; height: 40px;
+  background: var(--accent);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 20px;
+}
+.login-logo-text { font-size: 20px; font-weight: 600; color: var(--ink); }
+.login-logo-text span { color: var(--accent); }
+.login-tagline { font-size: 13px; color: var(--ink3); margin-bottom: 1.5rem; }
+.login-label { font-size: 12px; font-weight: 500; color: var(--ink2); margin-bottom: 5px; display: block; }
+.login-input {
+  width: 100%; padding: 10px 12px;
+  border: 1.5px solid var(--paper3);
+  border-radius: var(--radius);
+  font-family: var(--font); font-size: 14px;
+  background: var(--white); color: var(--ink);
+  margin-bottom: 12px; outline: none;
+  transition: border-color .2s;
+}
+.login-input:focus { border-color: var(--accent); }
+.login-btn {
+  width: 100%; padding: 11px;
+  background: var(--accent); color: white;
+  border: none; border-radius: var(--radius);
+  font-family: var(--font); font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: background .2s;
+}
+.login-btn:hover { background: #b84008; }
+.login-error { font-size: 12px; color: var(--red); margin-bottom: 10px; display: none; }
+.login-roles {
+  margin-top: 1.5rem; padding-top: 1.2rem;
+  border-top: 1px solid var(--paper3);
+}
+.login-roles p { font-size: 11px; color: var(--ink3); margin-bottom: 8px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
+.role-hint { display: flex; flex-direction: column; gap: 4px; }
+.rh { font-size: 12px; color: var(--ink3); display: flex; gap: 6px; }
+.rh strong { color: var(--ink2); font-weight: 500; min-width: 90px; }
+
+/* ── APP SHELL ── */
+#app { display: none; min-height: 100vh; flex-direction: column; }
+#app.visible { display: flex; }
+
+.topnav {
+  height: 52px;
+  background: var(--ink);
+  display: flex; align-items: center;
+  padding: 0 1.25rem; gap: 12px;
+  position: sticky; top: 0; z-index: 50;
+}
+.nav-logo { display: flex; align-items: center; gap: 8px; color: white; font-weight: 600; font-size: 15px; }
+.nav-logo-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; }
+.nav-role-badge {
+  font-size: 11px; padding: 3px 9px;
+  border-radius: 999px; font-weight: 500;
+  background: rgba(255,255,255,.12); color: rgba(255,255,255,.8);
+  font-family: var(--mono);
+}
+.nav-user { font-size: 13px; color: rgba(255,255,255,.6); }
+.nav-spacer { flex: 1; }
+.nav-logout {
+  font-size: 12px; color: rgba(255,255,255,.5);
+  background: none; border: none; cursor: pointer;
+  font-family: var(--font); padding: 4px 8px;
+  border-radius: 4px;
+}
+.nav-logout:hover { color: white; background: rgba(255,255,255,.08); }
+
+.main-content { flex: 1; padding: 1.25rem; }
+
+/* ── TABS ── */
+.tabs { display: flex; gap: 2px; margin-bottom: 1.25rem; }
+.tab-btn {
+  padding: 7px 16px; font-size: 13px; font-weight: 500;
+  border: none; background: transparent; cursor: pointer;
+  border-radius: var(--radius); color: var(--ink3);
+  font-family: var(--font); transition: all .15s;
+}
+.tab-btn:hover { background: var(--paper2); color: var(--ink); }
+.tab-btn.active { background: var(--white); color: var(--ink); box-shadow: var(--shadow); }
+
+/* ── TOP ACTION ROW ── */
+.action-row { display: flex; align-items: center; gap: 10px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.action-row h2 { font-size: 16px; font-weight: 600; color: var(--ink); flex: 1; }
+.select-sm {
+  font-size: 12px; padding: 6px 10px;
+  border: 1.5px solid var(--paper3); border-radius: var(--radius);
+  background: var(--white); color: var(--ink2); font-family: var(--font);
+  outline: none;
+}
+.btn-primary {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 14px; background: var(--accent); color: white;
+  border: none; border-radius: var(--radius); font-size: 13px; font-weight: 500;
+  cursor: pointer; font-family: var(--font); transition: background .15s;
+}
+.btn-primary:hover { background: #b84008; }
+.btn-ghost {
+  padding: 7px 12px; background: var(--white);
+  border: 1.5px solid var(--paper3); border-radius: var(--radius);
+  font-size: 13px; cursor: pointer; color: var(--ink2); font-family: var(--font);
+}
+.btn-ghost:hover { border-color: var(--ink3); color: var(--ink); }
+
+/* ── SUMMARY BAR ── */
+.summary-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 1.25rem; }
+.sum-card {
+  background: var(--white); border-radius: var(--radius);
+  border: 1px solid var(--paper3); padding: 10px 8px; text-align: center;
+  box-shadow: var(--shadow);
+}
+.sum-num { font-size: 22px; font-weight: 600; color: var(--ink); }
+.sum-lbl { font-size: 10px; color: var(--ink3); margin-top: 2px; font-weight: 500; text-transform: uppercase; letter-spacing: .04em; }
+
+/* ── KANBAN ── */
+.kanban { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.kanban-col {
+  background: var(--paper2);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--paper3);
+  padding: 10px 8px;
+  min-height: 300px;
+}
+.col-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.col-title { font-size: 10px; font-weight: 600; color: var(--ink2); text-transform: uppercase; letter-spacing: .06em; }
+.col-badge {
+  font-size: 10px; background: var(--white);
+  border: 1px solid var(--paper3); border-radius: 999px;
+  padding: 1px 7px; color: var(--ink3);
+}
+.empty-col { font-size: 11px; color: var(--ink3); text-align: center; padding-top: 1rem; opacity: .6; }
+
+/* ── JOB CARD ── */
+.job-card {
+  background: var(--white);
+  border: 1px solid var(--paper3);
+  border-radius: var(--radius);
+  padding: 9px; margin-bottom: 7px;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: box-shadow .15s, transform .1s;
+  box-shadow: 0 1px 3px rgba(26,25,23,.06);
+}
+.job-card:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+.job-card.p-urgent { border-left-color: var(--red); }
+.job-card.p-high { border-left-color: var(--amber); }
+.job-card.p-normal { border-left-color: var(--blue); }
+.job-card.p-low { border-left-color: var(--ink3); }
+.card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; margin-bottom: 4px; }
+.card-name { font-size: 12px; font-weight: 600; color: var(--ink); line-height: 1.3; flex: 1; }
+.p-badge { font-size: 9px; font-weight: 600; padding: 2px 5px; border-radius: 4px; white-space: nowrap; flex-shrink: 0; }
+.pb-urgent { background: var(--red-light); color: var(--red); }
+.pb-high { background: var(--amber-light); color: var(--amber); }
+.pb-normal { background: var(--blue-light); color: var(--blue); }
+.pb-low { background: var(--paper2); color: var(--ink3); }
+.card-client { font-size: 11px; color: var(--ink3); margin-bottom: 5px; }
+.card-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 3px; }
+.type-badge { font-size: 10px; padding: 2px 5px; border-radius: 4px; font-weight: 500; }
+.due-label { font-size: 10px; color: var(--ink3); }
+.due-label.overdue { color: var(--red); font-weight: 600; }
+.due-label.soon { color: var(--amber); font-weight: 600; }
+.designer-chip { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--ink3); margin-top: 3px; }
+.avatar { width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 600; flex-shrink: 0; }
+.avatar-lg { width: 32px; height: 32px; font-size: 13px; }
+.unassigned-warn { font-size: 10px; color: var(--red); margin-top: 3px; }
+.fwd-btn {
+  width: 100%; margin-top: 6px; padding: 4px;
+  font-size: 10px; font-weight: 500;
+  border: 1px solid var(--paper3); border-radius: 5px;
+  background: transparent; color: var(--ink3);
+  cursor: pointer; font-family: var(--font);
+  transition: all .15s;
+}
+.fwd-btn:hover { background: var(--blue-light); color: var(--blue); border-color: #b0ccee; }
+.done-chip { font-size: 10px; color: var(--green); text-align: center; padding-top: 5px; font-weight: 500; }
+
+/* ── WORKLOAD VIEW ── */
+.workload-grid { display: flex; flex-direction: column; gap: 10px; }
+.wl-card {
+  background: var(--white); border-radius: var(--radius-lg);
+  border: 1px solid var(--paper3); padding: 14px 16px;
+  box-shadow: var(--shadow);
+}
+.wl-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.wl-info { flex: 1; }
+.wl-name { font-size: 15px; font-weight: 600; color: var(--ink); }
+.wl-count { font-size: 12px; color: var(--ink3); }
+.wl-bar-wrap { flex: 1; height: 6px; background: var(--paper2); border-radius: 3px; overflow: hidden; max-width: 200px; }
+.wl-bar { height: 100%; border-radius: 3px; transition: width .4s; }
+.wl-jobs { display: flex; flex-direction: column; }
+.wl-job { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--paper2); font-size: 12px; gap: 8px; }
+.wl-job:last-child { border-bottom: none; }
+.wl-job-left { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; }
+.wl-job-name { color: var(--ink); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reassign-btn {
+  font-size: 10px; padding: 3px 8px;
+  border: 1px solid var(--paper3); border-radius: 4px;
+  cursor: pointer; background: transparent; color: var(--ink3);
+  font-family: var(--font); flex-shrink: 0;
+}
+.reassign-btn:hover { border-color: var(--blue); color: var(--blue); }
+.no-jobs-msg { font-size: 12px; color: var(--ink3); padding: 8px 0; }
+
+/* ── PROOFREADER ── */
+.proof-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.proof-panel { background: var(--white); border-radius: var(--radius-lg); border: 1px solid var(--paper3); padding: 14px; box-shadow: var(--shadow); }
+.proof-label { font-size: 11px; font-weight: 600; color: var(--ink3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+.proof-textarea {
+  width: 100%; min-height: 200px;
+  border: 1.5px solid var(--paper3); border-radius: var(--radius);
+  padding: 10px; font-size: 13px; line-height: 1.7;
+  font-family: var(--font); color: var(--ink);
+  background: var(--paper); resize: vertical; outline: none;
+}
+.proof-textarea:focus { border-color: var(--accent); }
+.proof-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.proof-result {
+  min-height: 200px;
+  background: var(--paper); border-radius: var(--radius);
+  border: 1.5px solid var(--paper3);
+  padding: 10px; font-size: 13px; line-height: 1.7;
+  color: var(--ink); white-space: pre-wrap;
+}
+.proof-result.empty { display: flex; align-items: center; justify-content: center; font-style: italic; color: var(--ink3); }
+.proof-status { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.status-pill { font-size: 11px; padding: 3px 10px; border-radius: 999px; font-weight: 600; }
+.sp-ok { background: var(--green-light); color: var(--green); }
+.sp-warn { background: var(--red-light); color: var(--red); }
+.issue-cards { margin-top: 10px; display: flex; flex-direction: column; gap: 7px; }
+.issue-card { background: var(--paper); border: 1px solid var(--paper3); border-radius: var(--radius); padding: 9px 11px; }
+.issue-tag { font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 600; display: inline-block; margin-bottom: 5px; }
+.it-spelling { background: var(--red-light); color: var(--red); }
+.it-grammar { background: var(--amber-light); color: var(--amber); }
+.it-suggestion { background: var(--blue-light); color: var(--blue); }
+.issue-from { font-size: 12px; color: var(--ink3); margin-bottom: 3px; }
+.issue-from span { background: var(--red-light); color: var(--red); padding: 1px 4px; border-radius: 3px; font-weight: 600; }
+.issue-to { font-size: 12px; color: var(--ink); }
+.issue-to span { background: var(--green-light); color: var(--green); padding: 1px 4px; border-radius: 3px; font-weight: 600; }
+.issue-note { font-size: 11px; color: var(--ink3); margin-top: 3px; }
+.eg-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.eg-chip {
+  font-size: 11px; padding: 4px 10px; cursor: pointer;
+  border: 1px solid var(--paper3); border-radius: 999px;
+  color: var(--ink3); background: var(--paper);
+  transition: all .15s;
+}
+.eg-chip:hover { border-color: var(--ink3); color: var(--ink); }
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(26,25,23,.5); z-index: 200;
+  align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--white); border-radius: var(--radius-lg);
+  padding: 1.5rem; width: 400px; max-width: 95vw;
+  max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(26,25,23,.2);
+}
+.modal h3 { font-size: 16px; font-weight: 600; margin-bottom: 1rem; }
+.form-group { margin-bottom: 12px; }
+.form-label { font-size: 12px; font-weight: 500; color: var(--ink2); display: block; margin-bottom: 4px; }
+.form-input, .form-select {
+  width: 100%; padding: 9px 11px;
+  border: 1.5px solid var(--paper3); border-radius: var(--radius);
+  font-family: var(--font); font-size: 13px; color: var(--ink);
+  background: var(--white); outline: none; transition: border-color .2s;
+}
+.form-input:focus, .form-select:focus { border-color: var(--accent); }
+.date-time-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.p-select { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.p-opt {
+  border: 1.5px solid var(--paper3); border-radius: var(--radius);
+  padding: 7px 4px; text-align: center; font-size: 11px;
+  font-weight: 600; cursor: pointer; background: var(--white); color: var(--ink3);
+  transition: all .15s;
+}
+.p-opt.sel-urgent { background: var(--red-light); color: var(--red); border-color: var(--red); }
+.p-opt.sel-high { background: var(--amber-light); color: var(--amber); border-color: var(--amber); }
+.p-opt.sel-normal { background: var(--blue-light); color: var(--blue); border-color: var(--blue); }
+.p-opt.sel-low { background: var(--paper2); color: var(--ink2); border-color: var(--ink3); }
+.d-select { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.d-opt {
+  display: flex; align-items: center; gap: 8px;
+  border: 1.5px solid var(--paper3); border-radius: var(--radius);
+  padding: 8px 10px; cursor: pointer; background: var(--white); font-size: 12px; color: var(--ink3);
+  transition: all .15s;
+}
+.d-opt.sel { border-color: var(--blue); background: var(--blue-light); color: var(--blue); }
+.d-opt-name { font-weight: 600; font-size: 12px; }
+.d-opt-load { font-size: 10px; opacity: .7; }
+.route-hint {
+  font-size: 11px; background: var(--blue-light); color: var(--blue);
+  border-radius: var(--radius); padding: 7px 10px; margin-bottom: 10px;
+}
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1rem; }
+.btn-cancel {
+  padding: 8px 14px; background: transparent;
+  border: 1.5px solid var(--paper3); border-radius: var(--radius);
+  font-size: 13px; cursor: pointer; color: var(--ink3); font-family: var(--font);
+}
+.btn-save {
+  padding: 8px 16px; background: var(--accent); color: white;
+  border: none; border-radius: var(--radius); font-size: 13px; font-weight: 500;
+  cursor: pointer; font-family: var(--font);
+}
+.btn-save:hover { background: #b84008; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 1.5rem; left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink); color: var(--paper);
+  padding: 9px 20px; border-radius: var(--radius);
+  font-size: 13px; opacity: 0; transition: opacity .3s;
+  pointer-events: none; z-index: 300; white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+
+/* ── SPINNER ── */
+.spinner { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.3); border-top-color: white; border-radius: 50%; animation: spin .7s linear infinite; display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── ADMIN TAB ── */
+.admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.admin-card { background: var(--white); border: 1px solid var(--paper3); border-radius: var(--radius-lg); padding: 16px; box-shadow: var(--shadow); }
+.admin-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--ink); }
+.user-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--paper2); }
+.user-row:last-of-type { border-bottom: none; }
+.user-info { flex: 1; }
+.user-name { font-size: 13px; font-weight: 500; color: var(--ink); }
+.user-role { font-size: 11px; color: var(--ink3); }
+.user-jobs { font-size: 11px; color: var(--ink3); }
+.del-btn { font-size: 11px; padding: 3px 8px; border: 1px solid var(--paper3); border-radius: 4px; cursor: pointer; background: transparent; color: var(--ink3); font-family: var(--font); }
+.del-btn:hover { border-color: var(--red); color: var(--red); }
+.add-user-form { margin-top: 10px; border-top: 1px solid var(--paper2); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+
+/* ── DESIGNER VIEW LABEL ── */
+.my-jobs-header { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+.my-jobs-sub { font-size: 12px; color: var(--ink3); margin-bottom: 1rem; }
+
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">🖨</div>
+      <div class="login-logo-text">Print<span>Flow</span></div>
+    </div>
+    <p class="login-tagline">Sign in to your office workspace</p>
+    <div class="login-error" id="loginError">Incorrect username or password.</div>
+    <label class="login-label">Username</label>
+    <input class="login-input" id="loginUser" placeholder="e.g. admin" autocomplete="username" />
+    <label class="login-label">Password</label>
+    <input class="login-input" id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password" />
+    <button class="login-btn" onclick="doLogin()">Sign in</button>
+    <div class="login-roles">
+      <p>Demo accounts</p>
+      <div class="role-hint">
+        <div class="rh"><strong>admin / admin123</strong> Full access</div>
+        <div class="rh"><strong>reception / rec123</strong> Add &amp; forward jobs</div>
+        <div class="rh"><strong>bikash / des123</strong> Own design jobs</div>
+        <div class="rh"><strong>sita / des123</strong> Own design jobs</div>
+        <div class="rh"><strong>rohan / des123</strong> Own design jobs</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <nav class="topnav">
+    <div class="nav-logo"><div class="nav-logo-dot"></div>PrintFlow</div>
+    <span class="nav-role-badge" id="navRoleBadge"></span>
+    <span class="nav-user" id="navUser"></span>
+    <div class="nav-spacer"></div>
+    <button class="nav-logout" onclick="doLogout()">Sign out</button>
+  </nav>
+  <div class="main-content">
+
+    <!-- ADMIN / RECEPTION TABS -->
+    <div id="tabBar" class="tabs hidden">
+      <button class="tab-btn active" id="tab-board" onclick="switchTab('board')">Job board</button>
+      <button class="tab-btn" id="tab-workload" onclick="switchTab('workload')">Designer workload</button>
+      <button class="tab-btn" id="tab-proof" onclick="switchTab('proof')">Proofreader</button>
+      <button class="tab-btn hidden" id="tab-admin" onclick="switchTab('admin')">Admin</button>
+    </div>
+
+    <!-- BOARD VIEW -->
+    <div id="view-board">
+      <div class="action-row">
+        <h2 id="boardTitle">Job board</h2>
+        <select class="select-sm" id="sortSel" onchange="renderBoard()">
+          <option value="priority">Sort: priority</option>
+          <option value="due">Sort: due time</option>
+          <option value="added">Sort: added</option>
+        </select>
+        <button class="btn-primary hidden" id="addJobBtn" onclick="openAddJob()">+ New job</button>
+      </div>
+      <div class="summary-bar" id="summaryBar"></div>
+      <div class="kanban" id="kanban"></div>
+    </div>
+
+    <!-- WORKLOAD VIEW -->
+    <div id="view-workload" class="hidden">
+      <div class="action-row"><h2>Designer workload</h2></div>
+      <div class="workload-grid" id="workloadGrid"></div>
+    </div>
+
+    <!-- PROOFREADER VIEW -->
+    <div id="view-proof" class="hidden">
+      <div class="action-row"><h2>Design text proofreader</h2></div>
+      <div class="proof-layout">
+        <div class="proof-panel">
+          <div class="proof-label">Paste design text here</div>
+          <textarea class="proof-textarea" id="proofInput" placeholder="Paste any text from a customer design — banner, brochure, visiting card, flyer…"></textarea>
+          <div class="proof-actions">
+            <button class="btn-primary" id="proofBtn" onclick="runProof()">✦ Check with AI</button>
+            <button class="btn-ghost" onclick="clearProof()">Clear</button>
+          </div>
+          <div class="eg-chips">
+            <div class="eg-chip" onclick="proofEg(0)">Banner example</div>
+            <div class="eg-chip" onclick="proofEg(1)">Visiting card</div>
+            <div class="eg-chip" onclick="proofEg(2)">Event flyer</div>
+          </div>
+        </div>
+        <div class="proof-panel">
+          <div class="proof-label">AI result</div>
+          <div class="proof-result empty" id="proofResult">Corrected text will appear here</div>
+          <div class="proof-status hidden" id="proofStatus"></div>
+          <div class="issue-cards" id="proofIssues"></div>
+          <div class="hidden" id="proofCopyRow" style="margin-top:8px">
+            <button class="btn-ghost" onclick="copyProof()">📋 Copy corrected text</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN VIEW -->
+    <div id="view-admin" class="hidden">
+      <div class="action-row"><h2>Admin panel</h2></div>
+      <div class="admin-grid">
+        <div class="admin-card">
+          <h3>User accounts</h3>
+          <div id="userList"></div>
+          <div class="add-user-form">
+            <div class="form-group" style="margin:0">
+              <label class="form-label">New user</label>
+              <input class="form-input" id="newUserName" placeholder="Username" style="margin-bottom:6px" />
+              <input class="form-input" id="newUserPass" placeholder="Password" style="margin-bottom:6px" />
+              <select class="form-select" id="newUserRole">
+                <option value="reception">Reception</option>
+                <option value="designer">Designer</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <button class="btn-primary" onclick="addUser()" style="align-self:flex-start">Add user</button>
+          </div>
+        </div>
+        <div class="admin-card">
+          <h3>All jobs overview</h3>
+          <div id="adminJobList"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ADD JOB MODAL -->
+<div class="modal-overlay" id="addJobModal">
+  <div class="modal">
+    <h3>Add new job</h3>
+    <div class="form-group"><label class="form-label">Customer name</label><input class="form-input" id="fClient" placeholder="e.g. Ram Bahadur" /></div>
+    <div class="form-group"><label class="form-label">Job description</label><input class="form-input" id="fName" placeholder="e.g. Company letterhead" /></div>
+    <div class="form-group">
+      <label class="form-label">Product type</label>
+      <select class="form-select" id="fType">
+        <option value="colorprint">Color print</option>
+        <option value="hqprint">High quality print</option>
+        <option value="dtf">DTF print (garment)</option>
+        <option value="2dboard">2D board</option>
+        <option value="3dboard">3D board</option>
+        <option value="stamp">Stamp</option>
+        <option value="trophy">Trophy</option>
+        <option value="banner">Banner / large format</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Design source</label>
+      <select class="form-select" id="fSrc" onchange="updateRoute()">
+        <option value="email">Customer sent via email</option>
+        <option value="whatsapp">Customer sent via WhatsApp</option>
+        <option value="needs-design">Needs design (no file)</option>
+      </select>
+    </div>
+    <div id="designerField" class="form-group hidden">
+      <label class="form-label">Assign designer</label>
+      <div class="d-select" id="dSelectGrid"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Due date &amp; time</label>
+      <div class="date-time-row">
+        <input class="form-input" id="fDate" type="date" />
+        <input class="form-input" id="fTime" type="time" value="17:00" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Priority</label>
+      <div class="p-select">
+        <div class="p-opt" id="popt-urgent" onclick="selP('urgent')">🔴 Urgent</div>
+        <div class="p-opt" id="popt-high" onclick="selP('high')">🟡 High</div>
+        <div class="p-opt sel-normal" id="popt-normal" onclick="selP('normal')">🔵 Normal</div>
+        <div class="p-opt" id="popt-low" onclick="selP('low')">⚫ Low</div>
+      </div>
+    </div>
+    <div class="route-hint" id="routeHint"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('addJobModal')">Cancel</button>
+      <button class="btn-save" onclick="submitJob()">Add job</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal">
+    <h3 id="detTitle"></h3>
+    <div id="detBody"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('detailModal')">Close</button>
+      <button class="btn-save" id="detFwdBtn" style="display:none"></button>
+    </div>
+  </div>
+</div>
+
+<!-- REASSIGN MODAL -->
+<div class="modal-overlay" id="reassignModal">
+  <div class="modal">
+    <h3>Reassign job</h3>
+    <div class="form-group"><label class="form-label">Select designer</label><div class="d-select" id="reassignGrid"></div></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('reassignModal')">Cancel</button>
+      <button class="btn-save" onclick="confirmReassign()">Reassign</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────
+const STAGES=[
+  {id:'reception',label:'Reception'},
+  {id:'design',label:'Design'},
+  {id:'print',label:'Print'},
+  {id:'production',label:'Production'},
+  {id:'qc',label:'QC & Finish'},
+  {id:'ready',label:'Ready'},
+];
+
+const TYPES={
+  colorprint:{label:'Color print',bg:'#ddeaf8',col:'#1a5fa8'},
+  hqprint:{label:'HQ print',bg:'#ede8f8',col:'#5a3a9a'},
+  dtf:{label:'DTF / garment',bg:'#d8f0e4',col:'#1a7a45'},
+  '2dboard':{label:'2D board',bg:'#faecd4',col:'#b06010'},
+  '3dboard':{label:'3D board',bg:'#faecd4',col:'#7a3e06'},
+  stamp:{label:'Stamp',bg:'#fde8e8',col:'#c02020'},
+  trophy:{label:'Trophy',bg:'#fde8e8',col:'#8a1515'},
+  banner:{label:'Banner',bg:'#d8f0e4',col:'#0a5a2a'},
+};
+
+const PRIO_ORDER={urgent:0,high:1,normal:2,low:3};
+const D_COLORS=[
+  {bg:'#ddeaf8',col:'#1a5fa8'},{bg:'#d8f0e4',col:'#1a7a45'},
+  {bg:'#fde8e8',col:'#c02020'},{bg:'#faecd4',col:'#b06010'},
+  {bg:'#ede8f8',col:'#5a3a9a'},{bg:'#fde0d4',col:'#a03010'},
+];
+
+// Persisted state (localStorage)
+function load(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def;}catch(e){return def;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+let users=load('pf_users',[
+  {id:'u1',username:'admin',password:'admin123',role:'admin',name:'Admin'},
+  {id:'u2',username:'reception',password:'rec123',role:'reception',name:'Reception'},
+  {id:'u3',username:'bikash',password:'des123',role:'designer',name:'Bikash',designerId:'d1'},
+  {id:'u4',username:'sita',password:'des123',role:'designer',name:'Sita',designerId:'d2'},
+  {id:'u5',username:'rohan',password:'des123',role:'designer',name:'Rohan',designerId:'d3'},
+]);
+
+let designers=load('pf_designers',[
+  {id:'d1',name:'Bikash'},
+  {id:'d2',name:'Sita'},
+  {id:'d3',name:'Rohan'},
+]);
+
+let jobs=load('pf_jobs',[
+  {id:1,name:'Company letterhead',client:'Sharma & Sons',type:'colorprint',src:'email',date:'2026-05-18',time:'14:00',priority:'urgent',stage:'print',designer:null},
+  {id:2,name:'T-shirt batch x20',client:'Youth Club',type:'dtf',src:'needs-design',date:'2026-05-20',time:'10:00',priority:'high',stage:'design',designer:'d1'},
+  {id:3,name:'Shop sign board',client:'Pawan Store',type:'2dboard',src:'needs-design',date:'2026-05-19',time:'09:00',priority:'normal',stage:'design',designer:'d2'},
+  {id:4,name:'Award trophies x10',client:'City School',type:'trophy',src:'needs-design',date:'2026-05-28',time:'17:00',priority:'low',stage:'reception',designer:null},
+  {id:5,name:'Visiting cards',client:'Dr. Rimal',type:'colorprint',src:'email',date:'2026-05-18',time:'16:30',priority:'high',stage:'qc',designer:null},
+]);
+let nextJobId=load('pf_nextjid',6);
+let nextUserId=load('pf_nextuid',6);
+
+function saveAll(){
+  save('pf_users',users);save('pf_designers',designers);
+  save('pf_jobs',jobs);save('pf_nextjid',nextJobId);save('pf_nextuid',nextUserId);
+}
+
+// ── AUTH ──────────────────────────────────────────────────────────────
+let currentUser=null;
+
+function doLogin(){
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value;
+  const found=users.find(x=>x.username===u&&x.password===p);
+  if(!found){document.getElementById('loginError').style.display='block';return;}
+  document.getElementById('loginError').style.display='none';
+  currentUser=found;
+  initApp();
+}
+document.getElementById('loginPass').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+function doLogout(){
+  currentUser=null;
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+}
+
+function initApp(){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').classList.add('visible');
+  document.getElementById('navRoleBadge').textContent=currentUser.role;
+  document.getElementById('navUser').textContent=currentUser.name;
+
+  const isAdmin=currentUser.role==='admin';
+  const isReception=currentUser.role==='reception';
+  const isDesigner=currentUser.role==='designer';
+
+  document.getElementById('tabBar').classList.toggle('hidden',isDesigner);
+  document.getElementById('tab-admin').classList.toggle('hidden',!isAdmin);
+  document.getElementById('addJobBtn').classList.toggle('hidden',isDesigner);
+
+  if(isDesigner){
+    // Designer sees only their jobs in design stage
+    currentTab='board';
+    renderDesignerView();
+  } else {
+    currentTab='board';
+    switchTab('board');
+  }
+}
+
+// ── TABS ──────────────────────────────────────────────────────────────
+let currentTab='board';
+
+function switchTab(t){
+  currentTab=t;
+  ['board','workload','proof','admin'].forEach(id=>{
+    document.getElementById('view-'+id).classList.toggle('hidden',id!==t);
+    const btn=document.getElementById('tab-'+id);
+    if(btn)btn.classList.toggle('active',id===t);
+  });
+  if(t==='board')renderBoard();
+  if(t==='workload')renderWorkload();
+  if(t==='admin')renderAdmin();
+}
+
+// ── BOARD (admin / reception) ─────────────────────────────────────────
+const nowMs=()=>new Date().getTime();
+
+function dueMs(j){return new Date(j.date+'T'+j.time).getTime();}
+function dueLabel(j){
+  const diff=Math.round((dueMs(j)-nowMs())/60000);
+  const dt=new Date(j.date+'T'+j.time);
+  const ts=dt.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const ds=dt.toLocaleDateString([],{day:'numeric',month:'short'});
+  if(diff<0)return{text:'Overdue · '+ds+' '+ts,cls:'overdue'};
+  if(diff<120)return{text:'In '+diff+'m · '+ts,cls:'soon'};
+  if(diff<1440)return{text:'In '+Math.floor(diff/60)+'h · '+ts,cls:'soon'};
+  return{text:ds+' '+ts,cls:''};
+}
+
+function sortJobs(list){
+  const m=document.getElementById('sortSel').value;
+  return[...list].sort((a,b)=>{
+    if(m==='priority'){const d=PRIO_ORDER[a.priority]-PRIO_ORDER[b.priority];return d||dueMs(a)-dueMs(b);}
+    if(m==='due')return dueMs(a)-dueMs(b);
+    return a.id-b.id;
+  });
+}
+
+function stageAfter(id){const i=STAGES.findIndex(s=>s.id===id);return i>=0&&i<STAGES.length-1?STAGES[i+1]:null;}
+
+function dColor(did){
+  const idx=designers.findIndex(d=>d.id===did);
+  return D_COLORS[idx%D_COLORS.length]||{bg:'#eee',col:'#555'};
+}
+
+function avatarHtml(did,lg){
+  const d=designers.find(x=>x.id===did);
+  if(!d)return'';
+  const c=dColor(did);
+  const cls=lg?'avatar avatar-lg':'avatar';
+  return`<span class="${cls}" style="background:${c.bg};color:${c.col}">${d.name.charAt(0)}</span>`;
+}
+
+function renderBoard(){
+  // summary
+  const sb=document.getElementById('summaryBar');
+  sb.innerHTML=STAGES.map(s=>{
+    const c=jobs.filter(j=>j.stage===s.id).length;
+    return`<div class="sum-card"><div class="sum-num">${c}</div><div class="sum-lbl">${s.label}</div></div>`;
+  }).join('');
+
+  // kanban
+  const kb=document.getElementById('kanban');
+  kb.innerHTML=STAGES.map(s=>{
+    const sj=sortJobs(jobs.filter(j=>j.stage===s.id));
+    const cards=sj.map(j=>cardHtml(j,s)).join('');
+    return`<div class="kanban-col">
+      <div class="col-header">
+        <span class="col-title">${s.label}</span>
+        <span class="col-badge">${sj.length}</span>
+      </div>
+      ${cards||'<div class="empty-col">Empty</div>'}
+    </div>`;
+  }).join('');
+}
+
+function cardHtml(j,s){
+  const t=TYPES[j.type]||{label:j.type,bg:'#eee',col:'#333'};
+  const ns=stageAfter(j.stage);
+  const due=dueLabel(j);
+  const d=designers.find(x=>x.id===j.designer);
+  const fwd=ns
+    ?`<button class="fwd-btn" onclick="fwdJob(${j.id},event)">→ ${ns.label}</button>`
+    :`<div class="done-chip">✓ Complete</div>`;
+  const dChip=d
+    ?`<div class="designer-chip">${avatarHtml(j.designer,false)}<span>${d.name}</span></div>`
+    :(j.stage==='design'?`<div class="unassigned-warn">⚠ Unassigned</div>`:'');
+  return`<div class="job-card p-${j.priority}" onclick="openDetail(${j.id})">
+    <div class="card-top">
+      <span class="card-name">${j.name}</span>
+      <span class="p-badge pb-${j.priority}">${j.priority}</span>
+    </div>
+    <div class="card-client">${j.client}</div>
+    <div class="card-row">
+      <span class="type-badge" style="background:${t.bg};color:${t.col}">${t.label}</span>
+      <span class="due-label ${due.cls}">${due.text}</span>
+    </div>
+    ${dChip}
+    ${fwd}
+  </div>`;
+}
+
+// ── DESIGNER VIEW ─────────────────────────────────────────────────────
+function renderDesignerView(){
+  document.getElementById('view-board').classList.remove('hidden');
+  const myId=currentUser.designerId;
+  const myJobs=sortJobs(jobs.filter(j=>j.designer===myId&&j.stage==='design'));
+  document.getElementById('boardTitle').textContent='My design jobs';
+  // summary: just one stat
+  document.getElementById('summaryBar').innerHTML=`
+    <div class="sum-card" style="grid-column:span 2"><div class="sum-num">${myJobs.length}</div><div class="sum-lbl">Active design jobs</div></div>
+    <div class="sum-card" style="grid-column:span 2"><div class="sum-num">${jobs.filter(j=>j.designer===myId&&j.stage==='qc').length}</div><div class="sum-lbl">In QC</div></div>
+    <div class="sum-card" style="grid-column:span 2"><div class="sum-num">${jobs.filter(j=>j.designer===myId&&j.stage==='ready').length}</div><div class="sum-lbl">Completed</div></div>
+  `;
+  // Only show their design jobs
+  const kb=document.getElementById('kanban');
+  if(myJobs.length===0){
+    kb.innerHTML='<div style="grid-column:span 6;font-size:14px;color:var(--ink3);padding:2rem 0;text-align:center">No design jobs assigned to you right now.</div>';
+    return;
+  }
+  // Show as single column list
+  kb.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';
+  const s=STAGES.find(x=>x.id==='design');
+  kb.innerHTML=myJobs.map(j=>cardHtml(j,s)).join('');
+}
+
+function fwdJob(id,e){
+  e&&e.stopPropagation();
+  const j=jobs.find(x=>x.id===id);
+  const ns=stageAfter(j.stage);
+  if(!ns)return;
+  j.stage=ns.id;
+  saveAll();
+  toast(`"${j.name}" → ${ns.label}`);
+  if(currentUser.role==='designer')renderDesignerView();
+  else renderBoard();
+}
+
+// ── JOB DETAIL ───────────────────────────────────────────────────────
+function openDetail(id){
+  const j=jobs.find(x=>x.id===id);
+  const t=TYPES[j.type]||{label:j.type};
+  const cs=STAGES.find(s=>s.id===j.stage);
+  const ns=stageAfter(j.stage);
+  const due=dueLabel(j);
+  const d=designers.find(x=>x.id===j.designer);
+  document.getElementById('detTitle').textContent=j.name;
+  document.getElementById('detBody').innerHTML=`
+    <table style="width:100%;font-size:13px;border-collapse:collapse">
+      ${row('Customer',j.client)}
+      ${row('Product',(TYPES[j.type]||{label:j.type}).label)}
+      ${row('Design source',{email:'Email',whatsapp:'WhatsApp','needs-design':'Needs design'}[j.src]||j.src)}
+      ${row('Designer',d?`<span style="display:inline-flex;align-items:center;gap:6px">${avatarHtml(j.designer,false)}${d.name}</span>`:'—')}
+      ${row('Priority',j.priority)}
+      ${row('Due',`<span class="due-label ${due.cls}">${due.text}</span>`)}
+      ${row('Stage',cs.label)}
+    </table>`;
+  const fb=document.getElementById('detFwdBtn');
+  if(ns&&currentUser.role!=='designer'){
+    fb.textContent='Send to '+ns.label+' →';
+    fb.onclick=()=>{fwdJob(id);closeModal('detailModal');};
+    fb.style.display='';
+  } else fb.style.display='none';
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function row(l,v){
+  return`<tr>
+    <td style="padding:7px 0;border-bottom:1px solid var(--paper2);color:var(--ink3);width:110px;font-size:12px">${l}</td>
+    <td style="padding:7px 0;border-bottom:1px solid var(--paper2);font-weight:500">${v}</td>
+  </tr>`;
+}
+
+// ── ADD JOB ───────────────────────────────────────────────────────────
+let selP='normal';
+let selD=null;
+
+function openAddJob(){
+  selP='normal';selD=null;
+  ['fClient','fName'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fDate').value='';
+  document.getElementById('fTime').value='17:00';
+  document.getElementById('fType').value='colorprint';
+  document.getElementById('fSrc').value='email';
+  selPRender();buildDGrid('dSelectGrid',null,x=>{selD=x;buildDGrid('dSelectGrid',x,y=>{selD=y;});});
+  updateRoute();
+  document.getElementById('addJobModal').classList.add('open');
+}
+
+function selP(p){selP=p;selPRender();}
+function selPRender(){
+  ['urgent','high','normal','low'].forEach(x=>{
+    document.getElementById('popt-'+x).className='p-opt'+(x===selP?' sel-'+x:'');
+  });
+}
+
+function updateRoute(){
+  const src=document.getElementById('fSrc').value;
+  const df=document.getElementById('designerField');
+  const rh=document.getElementById('routeHint');
+  if(src==='needs-design'){
+    df.classList.remove('hidden');
+    rh.textContent='→ No file — job starts in Design dept, then goes to Print.';
+  } else {
+    df.classList.add('hidden');selD=null;
+    rh.textContent='→ File ready — job goes directly to Print.';
+  }
+}
+
+function buildDGrid(containerId,selectedId,onSelect){
+  const g=document.getElementById(containerId);
+  g.innerHTML=designers.map(d=>{
+    const c=dColor(d.id);
+    const load=jobs.filter(j=>j.designer===d.id&&j.stage==='design').length;
+    const sel=d.id===selectedId;
+    return`<div class="d-opt${sel?' sel':''}" onclick="(${onSelect.toString()})('${d.id}')">
+      <span class="avatar" style="background:${c.bg};color:${c.col}">${d.name.charAt(0)}</span>
+      <div><div class="d-opt-name">${d.name}</div><div class="d-opt-load">${load} active</div></div>
+    </div>`;
+  }).join('');
+}
+
+function submitJob(){
+  const name=document.getElementById('fName').value.trim();
+  const client=document.getElementById('fClient').value.trim();
+  if(!name||!client){toast('Please fill in job name and customer');return;}
+  const date=document.getElementById('fDate').value;
+  if(!date){toast('Please set a due date');return;}
+  const src=document.getElementById('fSrc').value;
+  const stage=src==='needs-design'?'design':'print';
+  const j={
+    id:nextJobId++,name,client,
+    type:document.getElementById('fType').value,
+    src,date,time:document.getElementById('fTime').value||'17:00',
+    priority:selP,stage,
+    designer:stage==='design'?selD:null,
+  };
+  jobs.push(j);saveAll();
+  closeModal('addJobModal');
+  toast(`"${name}" added → ${STAGES.find(s=>s.id===stage).label}`);
+  renderBoard();
+}
+
+// ── WORKLOAD ──────────────────────────────────────────────────────────
+function renderWorkload(){
+  const grid=document.getElementById('workloadGrid');
+  const maxJobs=Math.max(1,...designers.map(d=>jobs.filter(j=>j.designer===d.id&&j.stage==='design').length));
+  grid.innerHTML=designers.map(d=>{
+    const c=dColor(d.id);
+    const myJobs=sortJobs(jobs.filter(j=>j.designer===d.id&&j.stage==='design'));
+    const allJobs=jobs.filter(j=>j.designer===d.id);
+    const pct=Math.round(myJobs.length/maxJobs*100);
+    const jobRows=myJobs.map(j=>{
+      const due=dueLabel(j);
+      const t=TYPES[j.type]||{label:j.type,bg:'#eee',col:'#555'};
+      return`<div class="wl-job">
+        <div class="wl-job-left">
+          <span class="p-badge pb-${j.priority}" style="font-size:9px">${j.priority}</span>
+          <span class="wl-job-name">${j.name}</span>
+          <span class="type-badge" style="background:${t.bg};color:${t.col};font-size:9px">${t.label}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+          <span class="due-label ${due.cls}">${due.text}</span>
+          <button class="reassign-btn" onclick="openReassign(${j.id})">Reassign</button>
+        </div>
+      </div>`;
+    }).join('');
+    return`<div class="wl-card">
+      <div class="wl-head">
+        <span class="avatar avatar-lg" style="background:${c.bg};color:${c.col}">${d.name.charAt(0)}</span>
+        <div class="wl-info">
+          <div class="wl-name">${d.name}</div>
+          <div class="wl-count">${myJobs.length} design job${myJobs.length!==1?'s':''} · ${allJobs.length} total</div>
+        </div>
+        <div style="flex:1;display:flex;align-items:center;gap:8px;margin-left:12px">
+          <div class="wl-bar-wrap"><div class="wl-bar" style="width:${pct}%;background:${c.col}"></div></div>
+          <span style="font-size:11px;color:var(--ink3);min-width:24px">${myJobs.length}</span>
+        </div>
+      </div>
+      <div class="wl-jobs">${myJobs.length?jobRows:'<div class="no-jobs-msg">No active design jobs</div>'}</div>
+    </div>`;
+  }).join('')||'<p style="color:var(--ink3);font-size:13px">No designers set up yet.</p>';
+}
+
+let reassignJobId=null,reassignSelD=null;
+function openReassign(id){
+  reassignJobId=id;
+  const j=jobs.find(x=>x.id===id);
+  reassignSelD=j.designer;
+  buildDGrid('reassignGrid',reassignSelD,did=>{reassignSelD=did;buildDGrid('reassignGrid',did,d2=>{reassignSelD=d2;});});
+  document.getElementById('reassignModal').classList.add('open');
+}
+function confirmReassign(){
+  if(!reassignJobId)return;
+  const j=jobs.find(x=>x.id===reassignJobId);
+  j.designer=reassignSelD;
+  saveAll();
+  const d=designers.find(x=>x.id===reassignSelD);
+  toast(`"${j.name}" reassigned to ${d?d.name:'nobody'}`);
+  closeModal('reassignModal');
+  renderWorkload();
+}
+
+// ── ADMIN ─────────────────────────────────────────────────────────────
+function renderAdmin(){
+  // users
+  document.getElementById('userList').innerHTML=users.map(u=>`
+    <div class="user-row">
+      <div class="avatar" style="background:var(--paper2);color:var(--ink2)">${u.name.charAt(0)}</div>
+      <div class="user-info">
+        <div class="user-name">${u.name} <span style="font-family:var(--mono);font-size:11px;color:var(--ink3)">${u.username}</span></div>
+        <div class="user-role">${u.role}</div>
+      </div>
+      ${u.id!=='u1'?`<button class="del-btn" onclick="delUser('${u.id}')">Remove</button>`:''}
+    </div>`).join('');
+  // all jobs
+  document.getElementById('adminJobList').innerHTML=jobs.length
+    ?jobs.map(j=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--paper2);font-size:12px">
+        <span style="font-weight:500">${j.name}</span>
+        <span style="color:var(--ink3)">${STAGES.find(s=>s.id===j.stage)?.label||j.stage}</span>
+      </div>`).join('')
+    :'<p style="font-size:12px;color:var(--ink3)">No jobs yet.</p>';
+}
+
+function addUser(){
+  const name=document.getElementById('newUserName').value.trim();
+  const pass=document.getElementById('newUserPass').value.trim();
+  const role=document.getElementById('newUserRole').value;
+  if(!name||!pass){toast('Enter name and password');return;}
+  const username=name.toLowerCase().replace(/\s+/g,'');
+  const uid='u'+(nextUserId++);
+  const u={id:uid,username,password:pass,role,name};
+  if(role==='designer'){
+    const did='d'+(designers.length+1);
+    designers.push({id:did,name});
+    u.designerId=did;
+  }
+  users.push(u);saveAll();
+  toast(`${name} added as ${role}`);
+  renderAdmin();
+}
+
+function delUser(id){
+  users=users.filter(u=>u.id!==id);saveAll();
+  toast('User removed');renderAdmin();
+}
+
+// ── PROOFREADER ───────────────────────────────────────────────────────
+const EGS=[
+  'Welcom to our Grand Openning! Special discont on all itms this weakend only. Visit us at Main Bazar, Pokhara.',
+  'Mr. Ramesh Shrestha\nChief Excutive Oficer\nNepali Tradding Companey Pvt. Ltd.\nEmail: ramesh@ntc.com',
+  'Grand Diwali Celibration!\nDate: 20th Octobr 2026\nVenue: City Hall, Kathmandhu\nEntry free. Dont miss it!'
+];
+let proofFixed='';
+
+function proofEg(i){document.getElementById('proofInput').value=EGS[i];}
+
+async function runProof(){
+  const text=document.getElementById('proofInput').value.trim();
+  if(!text){toast('Paste some text first');return;}
+  const btn=document.getElementById('proofBtn');
+  const res=document.getElementById('proofResult');
+  btn.disabled=true;
+  btn.innerHTML='<span class="spinner"></span> Checking…';
+  res.className='proof-result empty';res.textContent='AI is checking…';
+  document.getElementById('proofStatus').classList.add('hidden');
+  document.getElementById('proofIssues').innerHTML='';
+  document.getElementById('proofCopyRow').classList.add('hidden');
+  proofFixed='';
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',max_tokens:1000,
+        messages:[{role:'user',content:`You are a proofreader for a printing office. Check this design text and return ONLY valid JSON, no markdown:\n{"corrected":"fixed text","issues":[{"type":"spelling|grammar|suggestion","original":"wrong","fixed":"right","note":"reason"}],"summary":"one sentence"}\n\nText:\n${text}`}]
+      })
+    });
+    const data=await r.json();
+    const raw=data.content.map(i=>i.text||'').join('');
+    const result=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    proofFixed=result.corrected||'';
+    renderProof(result);
+  }catch(e){res.className='proof-result';res.textContent='Something went wrong. Please try again.';}
+  btn.disabled=false;btn.innerHTML='✦ Check with AI';
+}
+
+function renderProof(r){
+  const res=document.getElementById('proofResult');
+  res.className='proof-result';res.textContent=r.corrected||'';
+  const issues=r.issues||[];
+  const ps=document.getElementById('proofStatus');
+  ps.classList.remove('hidden');
+  ps.innerHTML=issues.length
+    ?`<span class="status-pill sp-warn">⚠ ${issues.length} issue${issues.length>1?'s':''} found</span><span style="font-size:12px;color:var(--ink3)">${esc(r.summary||'')}</span>`
+    :`<span class="status-pill sp-ok">✓ All good!</span><span style="font-size:12px;color:var(--ink3)">${esc(r.summary||'No issues.')}</span>`;
+  document.getElementById('proofIssues').innerHTML=issues.map(x=>{
+    const lbl=x.type==='spelling'?'Spelling':x.type==='grammar'?'Grammar':'Suggestion';
+    return`<div class="issue-card">
+      <span class="issue-tag it-${x.type}">${lbl}</span>
+      <div class="issue-from">Found: <span>${esc(x.original||'')}</span></div>
+      <div class="issue-to">Fix: <span>${esc(x.fixed||'')}</span></div>
+      ${x.note?`<div class="issue-note">${esc(x.note)}</div>`:''}
+    </div>`;
+  }).join('');
+  if(proofFixed)document.getElementById('proofCopyRow').classList.remove('hidden');
+}
+
+function copyProof(){
+  if(!proofFixed)return;
+  navigator.clipboard.writeText(proofFixed).then(()=>toast('Copied to clipboard!'));
+}
+
+function clearProof(){
+  document.getElementById('proofInput').value='';
+  const r=document.getElementById('proofResult');
+  r.className='proof-result empty';r.textContent='Corrected text will appear here';
+  document.getElementById('proofStatus').classList.add('hidden');
+  document.getElementById('proofIssues').innerHTML='';
+  document.getElementById('proofCopyRow').classList.add('hidden');
+  proofFixed='';
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────────
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+window.addEventListener('click',e=>{
+  if(e.target.classList.contains('modal-overlay'))e.target.classList.remove('open');
+});
+</script>
+</body>
+</html>
